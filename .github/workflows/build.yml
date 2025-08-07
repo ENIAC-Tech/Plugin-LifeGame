@@ -1,0 +1,97 @@
+name: Build Cross-Platform Plugin
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+    
+    - name: Install base dependencies
+      run: npm install
+    
+    - name: Force install all Canvas platform modules
+      run: |
+        # 直接安装所有平台的Canvas模块，忽略平台检查
+        npm install --force @napi-rs/canvas-win32-x64-msvc@^0.1.65 || echo "Win32 module not available"
+        npm install --force @napi-rs/canvas-darwin-universal@^0.1.65 || echo "Darwin universal module not available"
+        npm install --force @napi-rs/canvas-darwin-x64@^0.1.65 || echo "Darwin x64 module not available"
+        npm install --force @napi-rs/canvas-darwin-arm64@^0.1.65 || echo "Darwin arm64 module not available"
+        npm install --force @napi-rs/canvas-linux-x64-gnu@^0.1.65 || echo "Linux x64 gnu module not available"
+        npm install --force @napi-rs/canvas-linux-arm64-gnu@^0.1.65 || echo "Linux arm64 gnu module not available"
+        npm install --force @napi-rs/canvas-linux-x64-musl@^0.1.65 || echo "Linux x64 musl module not available"
+        npm install --force @napi-rs/canvas-linux-arm64-musl@^0.1.65 || echo "Linux arm64 musl module not available"
+        echo "Installed Canvas modules:"
+        ls -la node_modules/@napi-rs/ || true
+    
+    - name: Build plugin with all platforms
+      run: npm run build
+    
+    - name: Validate plugin
+      run: npm run plugin:validate
+    
+    - name: Pack plugin
+      run: npm run plugin:pack
+    
+    - name: Upload plugin artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: lifegame-plugin-cross-platform
+        path: com.eniac.lifegame.flexplugin
+        if-no-files-found: error
+    
+    - name: Check packed plugin contents
+      run: |
+        echo "Checking plugin contents..."
+        unzip -l com.eniac.lifegame.flexplugin || true
+        echo "Backend directory contents:"
+        ls -la com.eniac.lifegame.plugin/backend/ || true
+        echo "Native modules:"
+        ls -la com.eniac.lifegame.plugin/backend/node_modules/@napi-rs/ || true
+
+  test-platforms:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+      fail-fast: false
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm install
+    
+    - name: Build on ${{ matrix.os }}
+      run: npm run build
+    
+    - name: Show detected platforms
+      shell: bash
+      run: |
+        echo "Platform: $RUNNER_OS"
+        echo "Architecture: $RUNNER_ARCH"
+        echo "Available Canvas modules:"
+        ls -la node_modules/@napi-rs/ || true
+        echo "Built files:"
+        ls -la com.eniac.lifegame.plugin/backend/ || true

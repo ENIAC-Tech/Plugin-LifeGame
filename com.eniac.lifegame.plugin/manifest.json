@@ -1,0 +1,77 @@
+{
+    "name": "LifeGame",
+    "uuid": "com.eniac.lifegame",
+    "version": "1.0.0",
+    "author": "eniac",
+    "entry": "backend/plugin.cjs",
+    "description": "The Game of Life, also known as Conway&#x27;s Game of Life or simply Life, is a cellular automaton devised by the British mathematician John Horton Conway in 1970.",
+    "repo": "https://github.com/ENIAC-Tech/Plugin-LifeGame",
+    "sdk": {
+        "version": "1.0.7"
+    },
+    "software": {
+        "minimumVersion": "2.0.0"
+    },
+    "os": [
+        {
+            "platform": "mac",
+            "minimumVersion": "10.15"
+        },
+        {
+            "platform": "windows",
+            "minimumVersion": "10"
+        }
+    ],
+    "device": [
+        {
+            "name": "flexbar",
+            "version": "1.0.0"
+        }
+    ],
+    "configPage": "",
+    "keyLibrary": {
+        "title": "$PluginName",
+        "style": {
+            "icon": "mdi mdi-gamepad-circle"
+        },
+        "children": [
+            {
+                "title": "$LifeGame.Title",
+                "tip": "$LifeGame.Tip",
+                "cid": "com.eniac.lifegame.lifegame",
+                "config": {
+                    "keyType": "directDraw",
+                    "platform": [
+                        "windows",
+                        "mac"
+                    ]
+                },
+                "style": {
+                    "icon": "mdi mdi-gradient-horizontal",
+                    "width": 240
+                },
+                "data": {
+                    "cellSize": 5,
+                    "aliveProbability": 0.3,
+                    "refreshInterval": 500,
+                    "cellColor": "#ffffff"
+                }
+            }
+        ]
+    },
+    "local": {
+        "en": {
+            "PluginName": "LifeGame",
+            "LifeGame": {
+                "Title": "LifeGame",
+                "Tip": "The Game of Life, also known as Conway&#x27;s Game of Life or simply Life, is a cellular automaton devised by the British mathematician John Horton Conway in 1970."
+            },
+            "UI": {
+                "CellSize": "Cell Size",
+                "AliveProbability": "Alive Probability",
+                "RefreshInterval": "Refresh Interval",
+                "CellColor": "Cell Color"
+            }
+        }
+    }
+}

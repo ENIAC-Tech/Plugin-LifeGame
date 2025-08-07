@@ -1,0 +1,42 @@
+{
+  "scripts": {
+    "build": "rollup -c",
+    "build:cross-platform": "npm run install:all-canvas-platforms && npm run build && npm run plugin:pack",
+    "install:all-canvas-platforms": "npm install --force @napi-rs/canvas-win32-x64-msvc@^0.1.65 @napi-rs/canvas-darwin-universal@^0.1.65 @napi-rs/canvas-darwin-x64@^0.1.65 @napi-rs/canvas-darwin-arm64@^0.1.65 @napi-rs/canvas-linux-x64-gnu@^0.1.65 @napi-rs/canvas-linux-arm64-gnu@^0.1.65 @napi-rs/canvas-linux-x64-musl@^0.1.65 @napi-rs/canvas-linux-arm64-musl@^0.1.65",
+    "dev": "npm-run-all plugin:unlink plugin:link -p plugin:watch plugin:debug",
+    "plugin:watch": "rollup -c -w --watch.onEnd=\"npm run plugin:restart\"",
+    "plugin:unlink": "flexcli plugin unlink --uuid com.eniac.lifegame --silent",
+    "plugin:link": "flexcli plugin link --path com.eniac.lifegame.plugin --uuid com.eniac.lifegame --start false",
+    "plugin:restart": "flexcli plugin restart --uuid=com.eniac.lifegame",
+    "plugin:debug": "flexcli plugin debug --uuid=com.eniac.lifegame",
+    "plugin:validate": "flexcli plugin validate --path com.eniac.lifegame.plugin",
+    "plugin:pack": "flexcli plugin pack --path com.eniac.lifegame.plugin",
+    "plugin:install": "flexcli plugin install --path ./com.eniac.lifegame.flexplugin --force"
+  },
+  "type": "commonjs",
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^28.0.0",
+    "@rollup/plugin-json": "^6.1.0",
+    "@rollup/plugin-node-resolve": "^15.2.2",
+    "@rollup/plugin-terser": "^0.4.4",
+    "@rollup/plugin-typescript": "^12.1.0",
+    "glob": "^11.0.1",
+    "npm-run-all": "^4.1.5",
+    "rollup": "^4.0.2",
+    "rollup-plugin-copy": "^3.5.0"
+  },
+  "dependencies": {
+    "@eniac/flexdesigner": "^1.0.7",
+    "@napi-rs/canvas": "^0.1.65"
+  },
+  "optionalDependencies": {
+    "@napi-rs/canvas-darwin-arm64": "^0.1.65",
+    "@napi-rs/canvas-darwin-universal": "0.1.65",
+    "@napi-rs/canvas-darwin-x64": "^0.1.65",
+    "@napi-rs/canvas-linux-arm64-gnu": "^0.1.65",
+    "@napi-rs/canvas-linux-arm64-musl": "^0.1.65",
+    "@napi-rs/canvas-linux-x64-gnu": "^0.1.65",
+    "@napi-rs/canvas-linux-x64-musl": "^0.1.65",
+    "@napi-rs/canvas-win32-x64-msvc": "^0.1.65"
+  }
+}
